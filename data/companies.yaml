@@ -41,6 +41,8 @@ companies:
     name: ΠΑΡΑΔΕΙΓΜΑ ΕΝΑ ΜΟΝΟΠΡΟΣΩΠΗ Ι.Κ.Ε.
     legal_form: Μονοπρόσωπη ΙΚΕ
     gemi: "000000000001"
+    email: info@example.gr
+    phone: "210 0000000"
     municipality: Δήμος Παραδείγματος
     address:
       street: Οδός Δοκιμής 1
@@ -93,6 +95,8 @@ companies:
     name: ΠΑΡΑΔΕΙΓΜΑ ΤΡΙΑ Ι.Κ.Ε.
     legal_form: ΙΚΕ
     gemi: "000000000003"
+    email: info@example.gr
+    phone: "210 0000000"
     color: ανθρακί
     in_liquidation: true
     municipality: Δήμος Παραδείγματος
