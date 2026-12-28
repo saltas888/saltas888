@@ -92,8 +92,8 @@ function checkCompany(c, error, warn) {
   }
 
   digits(c.gemi, 'gemi', /^\d+$/, 'μόνο ψηφία', error);
-  if (/^\d+$/.test(c.gemi) && typeof c.gemi === 'string' && c.gemi.length !== 12) {
-    warn(`gemi: έχει ${c.gemi.length} ψηφία, ενώ συνήθως έχει 12. Έλεγξέ το.`);
+  if (/^\d+$/.test(c.gemi) && typeof c.gemi === 'string' && (c.gemi.length < 9 || c.gemi.length > 12)) {
+    warn(`gemi: έχει ${c.gemi.length} ψηφία, ενώ συνήθως έχει 9 έως 12. Έλεγξέ το.`);
   }
 
   if (isObject(c.address)) {

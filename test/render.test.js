@@ -21,6 +21,12 @@ test('leaves out what does not apply', () => {
   }
 });
 
+test('capital and the ΓΕΜΗ link close the page', () => {
+  const html = page({ gemi: '000263601000', phone: '210 0000000' });
+  assert.ok(html.includes('href="https://publicity.businessportal.gr/company/263601000"'));
+  assert.ok(html.indexOf('Εταιρικό κεφάλαιο') > html.indexOf('Επικοινωνία'));
+});
+
 test('fully paid is stated only when set', () => {
   assert.ok(!page({ capital: { amount: 1000 } }).includes('καταβεβλημένο'));
 });

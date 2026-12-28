@@ -14,6 +14,10 @@ const nameKey = (name) =>
 
 export const siteUrl = (company, domain) => `https://${company.slug}.${domain}`;
 
+/** The public registry lists companies by their number without leading zeros. */
+export const gemiUrl = (company) =>
+  `https://publicity.businessportal.gr/company/${company.gemi.replace(/^0+(?=\d)/, '')}`;
+
 export function renderPage(company, domain) {
   const url = siteUrl(company, domain);
   const name = escapeHtml(company.name);
@@ -27,10 +31,14 @@ export function renderPage(company, domain) {
     company.afm && ['ΑΦΜ', escapeHtml(company.afm)],
     ['Έδρα', escapeHtml(company.municipality)],
     ['Διεύθυνση', address],
-    company.capital && [isAe ? 'Μετοχικό κεφάλαιο' : 'Εταιρικό κεφάλαιο', capitalText(company.capital)],
     isIke(company) && ['Εγγυητικές εισφορές', euros(company.guarantee_contributions ?? 0)],
     company.in_liquidation && ['Κατάσταση', 'Υπό εκκαθάριση'],
     ['Εταιρική ιστοσελίδα', `<a href="${url}">${url}</a>`],
+  ].filter(Boolean);
+
+  const registry = [
+    company.capital && [isAe ? 'Μετοχικό κεφάλαιο' : 'Εταιρικό κεφάλαιο', capitalText(company.capital)],
+    ['Καταχώριση στο ΓΕΜΗ', `<a href="${gemiUrl(company)}">Δες την εταιρεία στο ΓΕΜΗ</a>`],
   ].filter(Boolean);
 
   const contact = [
@@ -62,6 +70,7 @@ ${section('Στοιχεία εταιρείας', definitions(facts))}
 ${company.partners ? section(isAe ? 'Μέτοχοι' : 'Εταίροι', partnersTable(company.partners)) : ''}
 ${company.managers ? section(isAe ? 'Διοίκηση' : 'Διαχείριση', managersList(company)) : ''}
 ${contact.length ? section('Επικοινωνία', definitions(contact)) : ''}
+${section(company.capital ? 'Κεφάλαιο και ΓΕΜΗ' : 'ΓΕΜΗ', definitions(registry))}
 </main>
 <footer><div class="wrap">${name}</div></footer>
 </body>
