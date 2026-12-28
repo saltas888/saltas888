@@ -28,17 +28,17 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build the sites
-        run: |
-          npm ci
-          npm test
-          npm run build
-
       - name: Test the deployment code
         working-directory: deploy
         run: |
           npm ci
           npm test
+
+      - name: Build the sites
+        run: |
+          npm ci
+          npm test
+          npm run build
 
       - name: Check the deployment without publishing
         id: prepare
