@@ -1,0 +1,21 @@
+{
+  "name": "company-sites-deploy",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "prepare-deploy": "node scripts/prepare.mjs",
+    "dev": "npm run prepare-deploy && wrangler dev --config wrangler.local.json",
+    "dry-run": "wrangler deploy --dry-run --config wrangler.generated.json",
+    "ensure-dns": "node scripts/ensure-dns.mjs",
+    "deploy": "wrangler deploy --config wrangler.generated.json",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0",
+    "yaml": "2.9.1"
+  }
+}

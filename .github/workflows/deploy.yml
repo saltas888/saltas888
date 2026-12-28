@@ -1,0 +1,82 @@
+name: Company sites
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      # Deploys run one at a time and are never cut off halfway.
+      group: company-sites-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build the sites
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Test the deployment code
+        working-directory: deploy
+        run: |
+          npm ci
+          npm test
+
+      - name: Check the deployment without publishing
+        id: prepare
+        working-directory: deploy
+        run: |
+          npm run prepare-deploy
+          npm run dry-run
+
+      # Nothing is published until the real domain and both secrets are in place.
+      - name: Check that publishing is set up
+        id: ready
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PLACEHOLDER: ${{ steps.prepare.outputs.placeholder }}
+        run: |
+          missing=()
+          [ "$PLACEHOLDER" = "false" ] || missing+=("a real domain in data/companies.yaml")
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing+=("the secret CLOUDFLARE_API_TOKEN")
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing+=("the secret CLOUDFLARE_ACCOUNT_ID")
+          if [ ${#missing[@]} -eq 0 ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            for item in "${missing[@]}"; do echo "::warning title=Not published::Missing $item"; done
+          fi
+
+      - name: Publish to Cloudflare
+        if: steps.ready.outputs.publish == 'true'
+        working-directory: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm run ensure-dns
+          npm run deploy
+
+      - name: Check that every site answers
+        if: steps.ready.outputs.publish == 'true'
+        working-directory: deploy
+        run: npm run smoke
